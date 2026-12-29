@@ -1,0 +1,12 @@
+
+name = "gps-image-worker"
+main = "worker.js"
+compatibility_date = "2026-12-29"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gps_image_database"
+database_id = "YOUR_D1_DATABASE_ID"
+
+[vars]
+ALLOWED_ORIGIN = "https://YOUR-PROJECT.pages.dev"
