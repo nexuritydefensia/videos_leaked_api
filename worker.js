@@ -12,38 +12,38 @@ function json(data, status, origin) {
   });
 }
 
-function getDeviceInfo(ua) {
-  const value = ua.toLowerCase();
+function getDeviceInfo(userAgent) {
+  const ua = userAgent.toLowerCase();
 
   let device = "Desktop";
   let os = "Unknown";
   let browser = "Unknown";
 
-  if (value.includes("android")) {
-    device = value.includes("mobile")
+  if (ua.includes("android")) {
+    device = ua.includes("mobile")
       ? "Android Mobile"
       : "Android Tablet";
     os = "Android";
-  } else if (/iphone|ipad|ipod/.test(value)) {
-    device = value.includes("ipad") ? "iPad" : "iPhone";
+  } else if (/iphone|ipad|ipod/.test(ua)) {
+    device = ua.includes("ipad") ? "iPad" : "iPhone";
     os = "iOS";
-  } else if (value.includes("windows")) {
+  } else if (ua.includes("windows")) {
     os = "Windows";
-  } else if (/macintosh|mac os/.test(value)) {
+  } else if (/macintosh|mac os/.test(ua)) {
     os = "macOS";
-  } else if (value.includes("linux")) {
+  } else if (ua.includes("linux")) {
     os = "Linux";
   }
 
-  if (value.includes("edg/")) {
+  if (ua.includes("edg/")) {
     browser = "Edge";
-  } else if (/opr\/|opera/.test(value)) {
+  } else if (/opr\/|opera/.test(ua)) {
     browser = "Opera";
-  } else if (value.includes("firefox/")) {
+  } else if (ua.includes("firefox/")) {
     browser = "Firefox";
-  } else if (/chrome\/|crios\//.test(value)) {
+  } else if (/chrome\/|crios\//.test(ua)) {
     browser = "Chrome";
-  } else if (value.includes("safari/")) {
+  } else if (ua.includes("safari/")) {
     browser = "Safari";
   }
 
@@ -90,11 +90,7 @@ export default {
           }, 400, origin);
         }
 
-        const {
-          latitude,
-          longitude,
-          accuracy
-        } = body;
+        const { latitude, longitude, accuracy } = body;
 
         if (
           typeof latitude !== "number" ||
@@ -118,16 +114,11 @@ export default {
         const userAgent =
           String(body.userAgent || "").slice(0, 1000);
 
-        const deviceInfo = getDeviceInfo(userAgent);
-
+        const device = getDeviceInfo(userAgent);
         const cf = request.cf || {};
 
         const ipAddress =
-          request.headers.get("CF-Connecting-IP");
-
-        const country = cf.country || null;
-        const region = cf.region || null;
-        const city = cf.city || null;
+          request.headers.get("CF-Connecting-IP") || null;
 
         await env.DB.prepare(`
           INSERT INTO location_records (
@@ -151,28 +142,28 @@ export default {
           longitude,
           accuracy,
           1,
-          "video-download",
+          "image-download",
           new Date().toISOString(),
           ipAddress,
-          country,
-          region,
-          city,
-          deviceInfo.device,
-          deviceInfo.os,
-          deviceInfo.browser
+          cf.country || null,
+          cf.region || null,
+          cf.city || null,
+          device.device,
+          device.os,
+          device.browser
         ).run();
 
         return json({
           success: true,
-          message: "Information saved successfully."
+          message: "Information saved."
         }, 200, origin);
 
       } catch (error) {
-        console.error("Database error:", error);
+        console.error(error);
 
         return json({
           success: false,
-          message: "Database operation failed."
+          message: "Database error."
         }, 500, origin);
       }
     }
