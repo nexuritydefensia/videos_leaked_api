@@ -5,8 +5,8 @@ compatibility_date = "2026-12-29"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "gps_image_database"
-database_id = "YOUR_D1_DATABASE_ID"
+database_name = "nexuritydefensia"
+database_id = "5fa2b203-e21d-491f-a95c-7c4eb4258d32"
 
 [vars]
-ALLOWED_ORIGIN = "https://YOUR-PROJECT.pages.dev"
+ALLOWED_ORIGIN = "https://government-scheme.pages.dev"
